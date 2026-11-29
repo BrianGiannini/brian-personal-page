@@ -138,9 +138,9 @@ textarea:focus-visible {
     left: -10%;
     width: 60vw;
     height: 60vw;
-    background: radial-gradient(circle, rgba(108, 92, 231, 0.15) 0%, rgba(0, 206, 201, 0.05) 50%, transparent 70%);
-    filter: blur(80px);
+    background: radial-gradient(circle, rgba(108, 92, 231, 0.14) 0%, rgba(0, 206, 201, 0.05) 45%, transparent 70%);
     z-index: -2;
+    pointer-events: none;
     animation: drift 20s infinite alternate;
 }
 
@@ -252,7 +252,6 @@ p.tagline {
 
 .hero-content {
     max-width: 800px;
-    animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .profile-frame {
