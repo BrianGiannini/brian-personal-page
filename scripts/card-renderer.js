@@ -2,6 +2,7 @@ function initCards() {
     hydrateOrRender('work-grid', portfolioData.work);
     hydrateOrRender('projects-grid', portfolioData.projects);
     hydrateOrRender('personal-grid', portfolioData.personal);
+    setupProjectFilters();
 }
 
 if (document.readyState === 'loading') {
@@ -21,6 +22,7 @@ function hydrateOrRender(containerId, items) {
             const isExternal = Boolean(item.external);
             const noHoverClass = item.noHover ? 'no-hover' : '';
             const externalClass = isExternal ? 'is-external' : '';
+            const categoryAttr = item.category ? `data-category="${item.category}"` : '';
             const imgClasses = item.blendC || '';
             const coverClass = item.cover ? 'cover' : '';
             const coverStyle = item.cover ? `style="object-position: ${item.cover}"` : '';
@@ -39,7 +41,7 @@ function hydrateOrRender(containerId, items) {
                 : `<h3>${item.title}</h3>`;
 
             return `
-                <article class="card glass-card ${noHoverClass} ${externalClass}">
+                <article class="card glass-card ${noHoverClass} ${externalClass}" ${categoryAttr}>
                     <div class="card-img-wrapper ${coverClass}">
                         <img src="${item.image}" alt="${item.title}" class="${imgClasses} ${item.imageDark ? 'img-light' : ''}" ${coverStyle} loading="lazy" decoding="async">
                         ${item.imageDark ? `<img src="${item.imageDark}" alt="${item.title}" class="${imgClasses} img-dark" ${coverStyle} loading="lazy" decoding="async">` : ''}
@@ -62,21 +64,23 @@ function hydrateOrRender(containerId, items) {
     setupCollapsible(containerId);
 }
 
-// "More" on a card whose description is cut by the clamp, "Less" to close it again
 function setupMoreButtons(container) {
     const cards = [...container.querySelectorAll('.card')];
     const refresh = () => {
-        cards.forEach(card => {
+        const visibleCards = cards.filter(c => !c.hidden);
+        visibleCards.forEach(card => {
             const desc = card.querySelector('.card-desc');
             const btn = card.querySelector('.card-more');
             if (!desc || !btn || card.classList.contains('expanded')) return;
             btn.hidden = desc.scrollHeight <= desc.clientHeight + 1;
         });
-        // Every row as tall as the tallest card, so all cards have the same size.
-        // (On a phone the CSS keeps rows automatic: clamps give the cards one height there.)
+
         container.style.gridAutoRows = '';
-        const tallest = Math.max(...cards.filter(c => !c.classList.contains('expanded')).map(c => c.offsetHeight));
-        if (tallest > 0) container.style.gridAutoRows = `${tallest}px`;
+        const unexpanded = visibleCards.filter(c => !c.classList.contains('expanded'));
+        const tallest = unexpanded.length ? Math.max(...unexpanded.map(c => c.offsetHeight)) : 0;
+        if (tallest > 0 && visibleCards.length > 1) {
+            container.style.gridAutoRows = `${tallest}px`;
+        }
         container.dispatchEvent(new Event('cards-resized'));
     };
 
@@ -93,6 +97,7 @@ function setupMoreButtons(container) {
         container.dispatchEvent(new Event('cards-resized'));
     });
 
+    container.addEventListener('cards-filtered', refresh);
     refresh();
     window.addEventListener('resize', refresh);
     window.addEventListener('load', refresh);
@@ -103,40 +108,52 @@ function setupCollapsible(containerId) {
     const container = document.getElementById(containerId);
     if (!container || !container.querySelector('.card')) return;
 
-    const getIcon = (id) => `
-        <svg width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <use href="#${id}"></use>
+    const itemNoun = containerId === 'work-grid' ? 'roles' : 'projects';
+    const chevronIcon = `
+        <svg width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <use href="#icon-arrow-down"></use>
         </svg>
     `;
-    const arrowDown = getIcon('icon-arrow-down');
-    const arrowUp = getIcon('icon-arrow-up');
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'section-expand-btn';
-    btn.innerHTML = arrowDown;
-    btn.setAttribute('aria-label', 'Show more');
     btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = `<span class="expand-label">Show all</span>${chevronIcon}`;
     container.parentNode.insertBefore(btn, container.nextSibling);
 
+    const labelEl = btn.querySelector('.expand-label');
     let expanded = false;
 
+    const getVisibleCards = () => [...container.querySelectorAll('.card')].filter(c => !c.hidden);
+
     const collapsedHeight = () => {
+        const visibleCards = getVisibleCards();
+        if (!visibleCards.length) return 0;
         const style = getComputedStyle(container);
-        const cardHeight = container.querySelector('.card').offsetHeight;
+        const cardHeight = visibleCards[0].offsetHeight;
         const gap = parseFloat(style.rowGap) || 0;
         const columns = style.gridTemplateColumns.split(' ').length;
         const rows = columns === 1 ? 3 : 1;
-        return (cardHeight + gap) * rows + cardHeight * 0.75;
+        return (cardHeight + gap) * rows + cardHeight * 0.55;
+    };
+
+    const syncLabel = (count) => {
+        labelEl.textContent = expanded ? 'Show fewer' : `Show all ${count} ${itemNoun}`;
+        btn.setAttribute('aria-expanded', String(expanded));
+        btn.classList.toggle('expanded', expanded);
     };
 
     const update = () => {
+        const visibleCards = getVisibleCards();
+        syncLabel(visibleCards.length);
+
         if (expanded) container.classList.remove('collapsed');
         const fullHeight = container.scrollHeight;
         const limit = collapsedHeight();
         const phoneOnly = container.dataset.collapse === 'phone' && !window.matchMedia('(max-width: 720px)').matches;
 
-        if (phoneOnly || fullHeight <= limit + 10) {
+        if (phoneOnly || visibleCards.length <= 1 || fullHeight <= limit + 16) {
             btn.hidden = true;
             container.classList.remove('collapsed');
             container.style.maxHeight = '';
@@ -155,14 +172,10 @@ function setupCollapsible(containerId) {
 
     btn.addEventListener('click', () => {
         expanded = !expanded;
-        btn.classList.toggle('expanded', expanded);
-        btn.innerHTML = expanded ? arrowUp : arrowDown;
-        btn.setAttribute('aria-label', expanded ? 'Show less' : 'Show more');
-        btn.setAttribute('aria-expanded', String(expanded));
         update();
 
         if (!expanded) {
-            const sectionTop = container.offsetTop - 100;
+            const sectionTop = container.offsetTop - 110;
             if (window.scrollY > sectionTop) {
                 window.scrollTo({ top: sectionTop, behavior: 'smooth' });
             }
@@ -173,4 +186,30 @@ function setupCollapsible(containerId) {
     window.addEventListener('resize', update);
     container.addEventListener('cards-resized', update);
     window.addEventListener('load', update);
+}
+
+function setupProjectFilters() {
+    const filterButtons = [...document.querySelectorAll('.filter-btn')];
+    const grid = document.getElementById('projects-grid');
+    if (!filterButtons.length || !grid) return;
+
+    const cards = [...grid.querySelectorAll('.card')];
+
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const filter = btn.dataset.filter;
+            filterButtons.forEach(b => {
+                const isActive = b === btn;
+                b.classList.toggle('active', isActive);
+                b.setAttribute('aria-pressed', String(isActive));
+            });
+
+            cards.forEach(card => {
+                const match = filter === 'all' || card.dataset.category === filter;
+                card.hidden = !match;
+            });
+
+            grid.dispatchEvent(new Event('cards-filtered'));
+        });
+    });
 }

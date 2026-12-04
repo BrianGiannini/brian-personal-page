@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const navbar = document.getElementById('navbar');
     const sections = [...document.querySelectorAll('main section[id]')];
     const navLinks = [...document.querySelectorAll('.nav-links li a')];
 
@@ -8,32 +9,33 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    if (sections.length && navLinks.length && 'IntersectionObserver' in window) {
-        const visible = new Set();
-        const sectionObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) visible.add(entry.target.id);
-                else visible.delete(entry.target.id);
-            });
-            const activeSection = sections.find((s) => visible.has(s.id));
-            if (activeSection) setActive(activeSection.id);
-        }, {
-            rootMargin: '-35% 0px -55% 0px',
-            threshold: 0
-        });
+    const updateOnScroll = () => {
+        const y = window.scrollY;
+        if (navbar) navbar.classList.toggle('scrolled', y > 12);
 
-        sections.forEach((section) => sectionObserver.observe(section));
+        if (!sections.length || !navLinks.length) return;
 
-        // Handle reaching the very bottom of the page when the last section is short
-        window.addEventListener('scroll', () => {
-            if (window.innerHeight + Math.round(window.scrollY) >= document.documentElement.scrollHeight - 2) {
-                setActive(sections[sections.length - 1].id);
+        if (window.innerHeight + Math.round(y) >= document.documentElement.scrollHeight - 4) {
+            setActive(sections[sections.length - 1].id);
+            return;
+        }
+
+        const trigger = y + 160;
+        let current = sections[0].id;
+        for (const section of sections) {
+            if (section.offsetTop <= trigger) {
+                current = section.id;
             }
-        }, { passive: true });
-    }
+        }
+        setActive(current);
+    };
 
-    // Smooth scroll for nav link clicks
-    document.querySelectorAll('.nav-links a, .nav-logo').forEach(link => {
+    updateOnScroll();
+    window.addEventListener('scroll', updateOnScroll, { passive: true });
+    window.addEventListener('resize', updateOnScroll, { passive: true });
+
+    // Smooth scroll for in-page navigation links
+    document.querySelectorAll('.nav-links a, .nav-logo, .hero-cta-primary, .card-title-link[href^="#"], .footer-links a[href^="#"]').forEach(link => {
         link.addEventListener('click', (e) => {
             const targetHref = link.getAttribute('href');
             if (targetHref && targetHref.startsWith('#')) {
@@ -44,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     const targetEl = document.querySelector(targetHref);
                     if (targetEl) {
-                        const navOffset = 80;
+                        const navOffset = 84;
                         const offsetPosition = targetEl.getBoundingClientRect().top + window.scrollY - navOffset;
                         window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
                         history.pushState(null, '', targetHref);
@@ -65,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, {
             root: null,
             threshold: 0,
-            rootMargin: '-80px 0px 0px 0px'
+            rootMargin: '-72px 0px 0px 0px'
         });
         observer.observe(heroProfile);
     }

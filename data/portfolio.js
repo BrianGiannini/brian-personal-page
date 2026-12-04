@@ -8,8 +8,9 @@ const portfolioData = {
             description: "Mobile & AI Software Engineer (cross-platform mobile, AI-native apps, agentic workflows)",
             meta: "2025 - Present",
             image: "icons/mobile_platforms.svg",
-            link: "https://www.malt.fr/profile/briangiannini",
-            external: true
+            link: "#hire",
+            label: "Contact",
+            external: false
         },
         {
             title: "Criaphore",
@@ -59,6 +60,7 @@ const portfolioData = {
     projects: [
         {
             title: "Orbora",
+            category: "ai",
             description: "Generative audio wellness agentic app",
             meta: "Aug 2026",
             image: "img/shelf/project_orbora.webp",
@@ -67,6 +69,7 @@ const portfolioData = {
         },
         {
             title: "AI Second Brain",
+            category: "ai",
             description: "Knowledge base written and maintained by an AI agent",
             meta: "Jul 2026",
             image: "img/shelf/project_second-brain.webp",
@@ -75,6 +78,7 @@ const portfolioData = {
         },
         {
             title: "Collab AI TV",
+            category: "ai",
             description: "Stream-controlled AI video generation",
             meta: "Nov 2025",
             image: "img/shelf/project_collab-ai-tv.svg",
@@ -83,6 +87,7 @@ const portfolioData = {
         },
         {
             title: "Diagnosly",
+            category: "ai",
             description: "Agentic AI mobile app for health diagnosis",
             meta: "May 2025",
             image: "img/shelf/project_diagnosly.webp",
@@ -91,6 +96,7 @@ const portfolioData = {
         },
         {
             title: "VR Slow Motion",
+            category: "games",
             description: "Action game mechanic prototype",
             meta: "Oct 2020",
             image: "img/shelf/project_unity.webp",
@@ -99,6 +105,7 @@ const portfolioData = {
         },
         {
             title: "Horror Apartment VR",
+            category: "games",
             description: "Half-Life Alyx mod verifying classic horror tropes",
             meta: "May 2020",
             image: "img/shelf/project_half-life-alyx.webp",
@@ -107,6 +114,7 @@ const portfolioData = {
         },
         {
             title: "Rocket Sim Launch",
+            category: "games",
             description: "Falcon 9 simulation montage in KSP",
             meta: "Apr 2017",
             image: "img/shelf/project_spaceX.webp",
@@ -115,18 +123,21 @@ const portfolioData = {
         },
         {
             title: "Boîte à Philippe",
+            category: "ai",
             description: "Soundbox app from a cult classic movie",
             meta: "Aug 2015",
             image: "img/shelf/project_philippe.webp"
         },
         {
             title: "O'Gaming Tournament",
+            category: "games",
             description: "Starcraft 2 tournament mod",
             meta: "Mar 2014",
             image: "img/shelf/project_ogaming.webp"
         },
         {
             title: "War4Craft",
+            category: "games",
             description: "Warcraft models in Starcraft 2 engine",
             meta: "Feb 2013",
             image: "img/shelf/project_war4craft.webp",
@@ -135,6 +146,7 @@ const portfolioData = {
         },
         {
             title: "Bichat 3D",
+            category: "games",
             description: "High school recreation in Source Engine",
             meta: "May 2009",
             image: "img/shelf/project_source-engine.webp",

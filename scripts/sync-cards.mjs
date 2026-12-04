@@ -56,7 +56,9 @@ function renderCard(item) {
         ? `\n                            <img src="${escapeHtml(item.imageDark)}" alt="${escapeHtml(item.title)}" class="${imgClasses}img-dark"${coverStyle} loading="lazy" decoding="async">`
         : '';
 
-    return `                        <article class="card glass-card${noHoverClass}${externalClass}">
+    const categoryAttr = item.category ? ` data-category="${escapeHtml(item.category)}"` : '';
+
+    return `                        <article class="card glass-card${noHoverClass}${externalClass}"${categoryAttr}>
                             <div class="card-img-wrapper${coverClass}">
                                 <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="${imgClasses}${item.imageDark ? 'img-light' : ''}"${coverStyle} loading="lazy" decoding="async">${darkImgHtml}
                             </div>

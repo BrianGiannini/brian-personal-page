@@ -29,10 +29,12 @@
 
         const line = root.querySelector('.tl-line');
         const range = root.querySelector('.tl-range');
+        const nowEl = root.querySelector('.tl-now');
         const dotEls = [...root.querySelectorAll('.tl-dot')];
 
-        // Dot positions in px along the line, the "Now" end at 0
+        // Dot positions in px along the line, plus the "Now" anchor position
         let positions = [];
+        let nowPos = 0;
         let pinned = -1;
         let current = -1;
 
@@ -50,6 +52,10 @@
         function measure() {
             const vertical = root.classList.contains('vertical');
             const lineBox = line.getBoundingClientRect();
+            const nowBox = nowEl ? nowEl.getBoundingClientRect() : null;
+            nowPos = nowBox
+                ? (vertical ? nowBox.top + nowBox.height / 2 - lineBox.top : nowBox.left + nowBox.width / 2 - lineBox.left)
+                : 0;
             positions = cards().map(card => {
                 const box = card.getBoundingClientRect();
                 return vertical
@@ -71,7 +77,7 @@
             // Period: from the dot to "Now" if still going, else to the next (newer) card's dot
             const item = items[index];
             const ongoing = item.end === null || item.end === undefined;
-            const from = ongoing || index === 0 ? 0 : positions[index - 1];
+            const from = ongoing || index === 0 ? nowPos : positions[index - 1];
             const to = positions[index];
             range.style.setProperty('--from', `${from}px`);
             range.style.setProperty('--size', `${Math.max(0, to - from)}px`);

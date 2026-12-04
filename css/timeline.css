@@ -1,13 +1,13 @@
 /* CAREER TIMELINE: one dot per work card, horizontal under the row, vertical on a phone */
 
-/* Wide screens: the card row never wraps, it scrolls (or drags) sideways with its timeline */
 @media (min-width: 721px) {
     .work-scroller {
         overflow-x: auto;
         overflow-y: hidden;
         margin: 0 -1rem;
         scrollbar-width: thin;
-        scrollbar-color: rgba(52, 152, 219, 0.4) transparent;
+        scrollbar-color: var(--color-primary-soft) transparent;
+        scroll-snap-type: x proximity;
     }
 
     .work-track {
@@ -23,6 +23,10 @@
         width: auto;
         margin: 0;
         padding-bottom: 0;
+    }
+
+    #work-grid .card {
+        scroll-snap-align: start;
     }
 
     .work-scroller.draggable {
@@ -41,51 +45,51 @@
 
 .timeline {
     position: relative;
-    padding: 3rem 1rem 3.25rem;
+    padding: 2.6rem 1rem 2.25rem;
 }
 
 .tl-line {
     position: relative;
-    height: 3px;
+    height: 2px;
     border-radius: 2px;
-    background: linear-gradient(90deg, rgba(52, 152, 219, 0.35) 92%, transparent);
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.32) 0%, rgba(59, 130, 246, 0.32) 90%, transparent 100%);
 }
 
-/* Period of the hovered / selected position, lit on the line */
 .tl-range {
     position: absolute;
-    top: -1px;
+    top: 50%;
     left: var(--from, 0);
     width: var(--size, 0);
-    height: 5px;
+    height: 4px;
+    transform: translateY(-50%);
     border-radius: 3px;
     background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
-    box-shadow: 0 0 12px rgba(52, 152, 219, 0.6);
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.45);
     opacity: 0;
-    transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 
 .tl-dot {
     position: absolute;
     top: 50%;
     left: var(--pos, 0);
-    width: 18px;
-    height: 18px;
+    width: 14px;
+    height: 14px;
     padding: 0;
     border-radius: 50%;
-    border: 3px solid var(--color-primary);
+    border: 2.5px solid var(--color-primary);
     background: var(--color-bg);
     cursor: pointer;
     transform: translate(-50%, -50%) scale(0);
-    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay),
-        background var(--transition-fast), box-shadow var(--transition-fast);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay),
+        background-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .timeline.visible .tl-dot {
     transform: translate(-50%, -50%) scale(1);
 }
 
-/* Bigger touch target than the visible dot */
+/* Touch hit area */
 .tl-dot::before {
     content: '';
     position: absolute;
@@ -93,18 +97,40 @@
     border-radius: 50%;
 }
 
+/* Subtle vertical connector tick up toward the matching card */
+.tl-dot::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 26px);
+    width: 1.5px;
+    height: 12px;
+    transform: translateX(-50%);
+    background: var(--glass-border-hover);
+    border-radius: 1px;
+    opacity: 0.45;
+    pointer-events: none;
+    transition: opacity var(--transition-fast), background-color var(--transition-fast), height var(--transition-fast);
+}
+
+.tl-dot:hover::after,
+.tl-dot.active::after {
+    opacity: 1;
+    background: var(--color-primary);
+    height: 14px;
+}
+
 .tl-dot:hover,
 .tl-dot.active {
     background: var(--color-primary);
-    box-shadow: 0 0 0 6px rgba(52, 152, 219, 0.2), 0 0 16px rgba(52, 152, 219, 0.6);
+    box-shadow: 0 0 0 6px var(--color-primary-soft), 0 0 14px rgba(59, 130, 246, 0.4);
 }
 
 .tl-dot:focus-visible {
-    outline: 2px solid var(--color-secondary);
+    outline: 2px solid var(--color-primary);
     outline-offset: 4px;
 }
 
-/* Name above the line, start year under it */
 .tl-dot-name,
 .tl-dot-year {
     position: absolute;
@@ -112,22 +138,24 @@
     transform: translateX(-50%);
     white-space: nowrap;
     pointer-events: none;
+    line-height: 1;
     transition: color var(--transition-fast);
 }
 
+/* Align all top labels on one consistent baseline above the line */
 .tl-dot-name {
-    bottom: calc(100% + 12px);
+    bottom: 20px;
     font-family: var(--font-heading);
     font-weight: 800;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: var(--color-text-main);
 }
 
 .tl-dot-year {
-    top: calc(100% + 12px);
+    top: 20px;
     font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     color: var(--color-meta);
 }
 
@@ -136,44 +164,45 @@
     color: var(--color-primary);
 }
 
-/* "Now" end of the line, pulsing */
+/* "Now" anchor cleanly inset so its label never overhangs the left card edge */
 .tl-now {
     position: absolute;
     top: 50%;
-    left: 0;
+    left: 16px;
     width: 10px;
     height: 10px;
     border-radius: 50%;
     background: var(--color-primary);
     transform: translate(-50%, -50%);
-    animation: tl-pulse 2s infinite;
+    animation: tl-pulse 2.2s infinite;
 }
 
 .tl-now span {
     position: absolute;
-    bottom: calc(100% + 14px);
+    bottom: 18px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 0.65rem;
+    font-family: var(--font-heading);
+    font-size: 0.68rem;
     font-weight: 800;
+    line-height: 1;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     color: var(--color-primary);
 }
 
 @keyframes tl-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.6); }
-    70% { box-shadow: 0 0 0 10px rgba(52, 152, 219, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55); }
+    70% { box-shadow: 0 0 0 9px rgba(59, 130, 246, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
 }
 
-/* Card matching the hovered / selected dot */
 .card.tl-highlight {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 2px var(--color-primary), var(--glass-shadow);
+    box-shadow: 0 0 0 2px var(--color-primary-soft), var(--glass-shadow-hover);
 }
 
-/* Phone: vertical line along the left of the card list, inside it */
+/* Phone: vertical line along the left of the card list */
 #work-grid.has-timeline {
     position: relative;
     padding-left: 2.5rem;
@@ -181,38 +210,42 @@
 
 .timeline.vertical {
     position: absolute;
-    top: 1rem;
-    bottom: 1rem;
+    top: 0.75rem;
+    bottom: 0.75rem;
     left: 0.5rem;
     width: 1.5rem;
     padding: 0;
 }
 
 .timeline.vertical .tl-line {
-    width: 3px;
+    width: 2px;
     height: 100%;
     margin: 0 auto;
-    background: linear-gradient(180deg, rgba(52, 152, 219, 0.35) 92%, transparent);
+    background: linear-gradient(180deg, rgba(59, 130, 246, 0.35) 92%, transparent);
 }
 
 .timeline.vertical .tl-range {
     top: var(--from, 0);
-    left: -1px;
-    width: 5px;
+    left: 50%;
+    width: 4px;
     height: var(--size, 0);
+    transform: translateX(-50%);
     background: linear-gradient(180deg, var(--color-primary), var(--color-secondary));
-    transition: top 0.4s cubic-bezier(0.22, 1, 0.36, 1), height 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 
 .timeline.vertical .tl-dot {
     top: var(--pos, 0);
     left: 50%;
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
     border-width: 2px;
 }
 
-/* No room for the names (the card next to each dot has it), the start year sits above the dot */
+.timeline.vertical .tl-dot::after {
+    display: none;
+}
+
 .timeline.vertical .tl-dot-name,
 .timeline.vertical .tl-now span {
     display: none;

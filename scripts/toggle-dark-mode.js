@@ -1,21 +1,27 @@
 document.addEventListener('DOMContentLoaded', () => {
     const toggleButton = document.getElementById('theme-toggle');
     const htmlElement = document.documentElement;
+    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
     const applyTheme = (theme) => {
         htmlElement.setAttribute('data-theme', theme);
-        const meta = document.querySelector('meta[name="theme-color"]:not([media])');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#1a252f' : '#e3eaf2');
+        const color = theme === 'dark' ? '#0b111c' : '#f4f7fb';
+        document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+            meta.setAttribute('content', color);
+        });
+        if (toggleButton) {
+            toggleButton.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        }
     };
 
     const savedTheme = localStorage.getItem('theme');
-    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(savedTheme || (darkQuery.matches ? 'dark' : 'light'));
 
-    if (savedTheme) {
-        applyTheme(savedTheme);
-    } else if (systemPrefersDark) {
-        applyTheme('dark');
-    }
+    darkQuery.addEventListener('change', (e) => {
+        if (!localStorage.getItem('theme')) {
+            applyTheme(e.matches ? 'dark' : 'light');
+        }
+    });
 
     if (!toggleButton) return;
 
